@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BlueWave Music</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="logo">
+        🌊 OCean Music
+    </div>
+
+    <ul>
+        <li><a href="#home">Beranda</a></li>
+        <li><a href="seringdiputar.html">Sering Diputar</a></li>
+
+      
+        <li><a href="album.html">Album</a></li>
+        <li><a href="favorite.html">Favorit</a></li>
+        <li><a href="#upload">Upload</a></li>
+    </ul>
+</nav>
+
+<section class="hero" id="home">
+
+    <div class="hero-content">
+
+        <h1>Temukan Harmoni Lautan dalam Setiap Nada</h1>
+
+        <p>
+            Pemutar musik gratis dengan nuansa laut malam yang tenang.
+            Putar lagu favorit langsung dari perangkatmu dengan aman.
+        </p>
+
+        <button onclick="document.getElementById('upload').scrollIntoView()">
+            Cobalah Sekarang
+        </button>
+
+    </div>
+
+</section>
+
+<section class="recent">
+
+    <h2>Aktivitas Terakhir</h2>
+
+    <div id="recentSongs" class="song-grid">
+
+        <div class="empty">
+            Belum ada lagu diputar
+        </div>
+
+    </div>
+
+</section>
+
+<section id="mostPlayed">
+
+    <h2>🎵 Sering Diputar</h2>
+
+    <div id="mostPlayedList" class="song-grid">
+
+        <div class="empty">
+            Belum ada data
+        </div>
+
+    </div>
+
+</section>
+
+<section id="albums">
+
+    <h2>🌊 Album</h2>
+
+    <div id="albumList" class="album-grid">
+
+        <div class="empty">
+            Album akan muncul di sini
+        </div>
+
+    </div>
+
+</section>
+
+<section id="favorites">
+
+    <h2>⭐ Favorit</h2>
+
+    <div id="favoriteList" class="song-grid">
+
+        <div class="empty">
+            Belum ada lagu favorit
+        </div>
+
+    </div>
+
+</section>
+
+<section id="upload">
+
+    <h2>📂 Upload Musik</h2>
+
+    <div class="upload-area" id="dropZone">
+
+       <i class="fa-solid fa-play"></i>
+
+        <p>Drag & Drop File Musik</p>
+
+        <span>atau</span>
+
+        <input type="file"
+               id="musicInput"
+               accept=".mp3,.wav,audio/*"
+               multiple
+               hidden>
+
+        <button onclick="musicInput.click()">
+            Pilih File
+        </button>
+
+    </div>
+
+</section>
+
+<section class="library">
+
+    <h2>Daftar Lagu</h2>
+
+    <div id="songList"></div>
+
+</section>
+
+<footer class="player">
+
+    <div class="song-info">
+
+        <h3 id="songTitle">Belum ada lagu</h3>
+
+        <p id="songArtist">BlueWave Music</p>
+
+    </div>
+
+    <audio id="audio"></audio>
+
+    <div class="controls">
+
+        <button id="prevBtn">
+  <i class="fa-solid fa-backward"></i>
+</button>
+
+<button id="playBtn">
+  <i class="fa-solid fa-play"></i>
+</button>
+
+<button id="nextBtn">
+  <i class="fa-solid fa-forward"></i>
+</button>
+
+<button id="shuffleBtn">
+  <i class="fa-solid fa-shuffle"></i>
+</button>
+
+<button id="repeatBtn">
+  <i class="fa-solid fa-rotate-right"></i>
+</button>
+
+    </div>
+
+    <input type="range"
+           id="progress"
+           value="0">
+
+</footer>
+
+</body>
+</html>
+
+<script>
+  console.log("JS berhasil terhubung!");
+const audio = document.getElementById("audio");
+
+const musicInput = document.getElementById("musicInput");
+
+const songList = document.getElementById("songList");
+
+const playBtn = document.getElementById("playBtn");
+
+const nextBtn = document.getElementById("nextBtn");
+
+const prevBtn = document.getElementById("prevBtn");
+
+const progress = document.getElementById("progress");
+
+const songTitle = document.getElementById("songTitle");
+
+let songs = [];
+
+let currentIndex = 0;
+
+let favorites = [];
+
+let mostPlayed = {};
+
+let recent = [];
+
+let isShuffle = false;
+
+let isRepeat = false;
+
+musicInput.addEventListener("change", loadSongs);
+
+function loadSongs(e){
+
+    [...e.target.files].forEach(file=>{
+
+        const url = URL.createObjectURL(file);
+
+        songs.push({
+
+            name:file.name.replace(/\.[^/.]+$/, ""),
+
+            file,
+            url,
+
+            playCount:0,
+
+            favorite:false
+        });
+    });
+
+    renderSongs();
+}
+
+function renderSongs(){
+
+    songList.innerHTML = "";
+
+    songs.forEach((song,index)=>{
+
+        songList.innerHTML += `
+
+        <div class="song-item">
+
+            <span>${song.name}</span>
+
+            <div class="song-actions">
+
+                <button onclick="playSong(${index})">
+
+                    ▶
+
+                </button>
+
+                <button onclick="toggleFavorite(${index})">
+
+                    ${song.favorite ? '⭐':'🤍'}
+
+                </button>
+
+            </div>
+
+        </div>
+
+        `;
+    });
+
+    renderFavorites();
+
+    renderMostPlayed();
+}
+
+function playSong(index){
+
+    currentIndex = index;
+
+    audio.src = songs[index].url;
+
+    audio.play();
+
+    songTitle.textContent = songs[index].name;
+
+    songs[index].playCount++;
+
+    mostPlayed[songs[index].name] = songs[index].playCount;
+
+    recent.unshift(songs[index].name);
+
+    updateRecent();
+
+    renderMostPlayed();
+
+    playBtn.innerHTML =
+    '<i class="fas fa-pause"></i>';
+}
+
+playBtn.onclick = ()=>{
+
+    if(audio.src === "") return;
+
+    if(audio.paused){
+
+        audio.play();
+
+        playBtn.innerHTML =
+        '<i class="fas fa-pause"></i>';
+
+    }else{
+
+        audio.pause();
+
+        playBtn.innerHTML =
+        '<i class="fas fa-play"></i>';
+    }
+};
+
+nextBtn.onclick = ()=>{
+
+    if(isShuffle){
+
+        currentIndex =
+        Math.floor(Math.random()*songs.length);
+
+    }else{
+
+        currentIndex =
+        (currentIndex+1)%songs.length;
+    }
+
+    playSong(currentIndex);
+};
+
+prevBtn.onclick = ()=>{
+
+    currentIndex =
+    (currentIndex-1+songs.length)%songs.length;
+
+    playSong(currentIndex);
+};
+
+document
+.getElementById("shuffleBtn")
+.onclick=()=>{
+
+    isShuffle=!isShuffle;
+};
+
+document
+.getElementById("repeatBtn")
+.onclick=()=>{
+
+    isRepeat=!isRepeat;
+
+    audio.loop=isRepeat;
+};
+
+audio.addEventListener("timeupdate",()=>{
+
+    progress.value =
+    (audio.currentTime/audio.duration)*100 || 0;
+});
+
+progress.addEventListener("input",()=>{
+
+    audio.currentTime =
+    progress.value/100*audio.duration;
+});
+
+function toggleFavorite(index){
+
+    songs[index].favorite =
+    !songs[index].favorite;
+
+    renderSongs();
+}
+
+function renderFavorites(){
+
+    const list =
+    document.getElementById("favoriteList");
+
+    const favSongs =
+    songs.filter(song=>song.favorite);
+
+    list.innerHTML =
+    favSongs.length
+    ?
+    favSongs.map(song=>
+
+    `<div class="card">
+        ${song.name}
+    </div>`
+
+    ).join("")
+    :
+    '<div class="empty">Belum ada lagu favorit</div>';
+}
+
+function renderMostPlayed(){
+
+    const list =
+    document.getElementById("mostPlayedList");
+
+    const sorted =
+    [...songs].sort(
+    (a,b)=>b.playCount-a.playCount
+    );
+
+    list.innerHTML =
+    sorted.length
+    ?
+    sorted.map(song=>
+
+    `<div class="card">
+
+        <h3>${song.name}</h3>
+
+        <p>${song.playCount} kali diputar</p>
+
+    </div>`
+
+    ).join("")
+    :
+    '<div class="empty">Belum ada data</div>';
+}
+
+function updateRecent(){
+
+    const list =
+    document.getElementById("recentSongs");
+
+    list.innerHTML = recent
+    .slice(0,4)
+    .map(song=>
+
+    `<div class="card">
+        ${song}
+    </div>`
+
+    ).join("");
+}
+
+const dropZone =
+document.getElementById("dropZone");
+
+dropZone.addEventListener("dragover",
+e=>{
+
+    e.preventDefault();
+});
+
+dropZone.addEventListener("drop",
+e=>{
+
+    e.preventDefault();
+
+    musicInput.files =
+    e.dataTransfer.files;
+
+    loadSongs({
+        target:{
+            files:e.dataTransfer.files
+        }
+    });
+});
+</script>

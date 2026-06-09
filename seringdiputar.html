@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Ocean Music</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+body{
+margin:0;
+font-family:'Quicksand';
+background:linear-gradient(#061a33,#0b2a4a,#020b16);
+color:white;
+}
+
+header{
+padding:20px;
+text-align:center;
+}
+
+h1{margin:10px 0}
+
+/* UPLOAD */
+.upload{
+border:2px dashed white;
+margin:20px;
+padding:20px;
+text-align:center;
+border-radius:15px;
+}
+
+/* LIST */
+.song{
+display:flex;
+justify-content:space-between;
+padding:10px;
+margin:8px 20px;
+background:rgba(255,255,255,0.08);
+border-radius:10px;
+}
+
+/* PLAYER */
+.player{
+position:fixed;
+bottom:0;
+width:100%;
+background:rgba(0,0,0,0.5);
+padding:10px;
+backdrop-filter:blur(10px);
+}
+
+button{
+background:none;
+border:none;
+color:white;
+font-size:18px;
+margin:0 5px;
+cursor:pointer;
+}
+
+.rank{
+font-weight:bold;
+margin-right:10px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>🌊 T-niel Music</h1>
+<p>Putar musik dari perangkatmu</p>
+</header>
+
+<!-- UPLOAD -->
+<div class="upload">
+<input type="file" id="file" multiple accept="audio/*">
+<p>Upload lagu dari HP / Laptop</p>
+</div>
+
+<!-- SONG LIST -->
+<div id="list"></div>
+
+<!-- PLAYER -->
+<div class="player">
+<div id="title">Belum ada lagu</div>
+
+<audio id="audio"></audio>
+
+<div>
+<button onclick="prev()"><i class="fa fa-backward"></i></button>
+<button onclick="playPause()"><i class="fa fa-play"></i></button>
+<button onclick="next()"><i class="fa fa-forward"></i></button>
+</div>
+<div>
+    <button class="back-btn" onclick="history.back()">
+  <i class="fa-solid fa-arrow-left"></i>
+  <span>Kembali</span>
+</button>
+</div>
+</div>
+
+
+<script>
+let songs = JSON.parse(localStorage.getItem("ocean_songs")) || [];
+let current = 0;
+
+const file = document.getElementById("file");
+const list = document.getElementById("list");
+const audio = document.getElementById("audio");
+const title = document.getElementById("title");
+
+/* =======================
+UPLOAD FILE
+======================= */
+file.addEventListener("change",(e)=>{
+
+  [...e.target.files].forEach(f=>{
+
+    songs.push({
+      name:f.name.replace(/\.[^/.]+$/,""),
+      url:URL.createObjectURL(f),
+      play:0,
+      fav:false
+    });
+
+  });
+
+  save();
+  render();
+
+});
+
+/* =======================
+SAVE
+======================= */
+function save(){
+  localStorage.setItem("ocean_songs",JSON.stringify(songs));
+}
+
+/* =======================
+RENDER LIST + RANKING
+======================= */
+function render(){
+
+  songs.sort((a,b)=>b.play-a.play);
+
+  list.innerHTML="";
+
+  songs.forEach((s,i)=>{
+
+    list.innerHTML += `
+      <div class="song">
+        <div>
+          <span class="rank">${i+1}</span>
+          ${s.name}
+        </div>
+
+        <div>
+          <button onclick="playSong(${i})">▶</button>
+          <button onclick="fav(${i})">${s.fav?"💙":"🤍"}</button>
+        </div>
+      </div>
+    `;
+
+  });
+
+}
+
+/* =======================
+PLAY SONG
+======================= */
+function playSong(i){
+
+  current=i;
+
+  audio.src=songs[i].url;
+  audio.play();
+
+  title.innerText=songs[i].name;
+
+}
+
+/* =======================
+AUTO COUNT SAAT SELESAI
+======================= */
+audio.addEventListener("ended",()=>{
+
+  songs[current].play++;
+
+  save();
+  render();
+
+});
+
+/* =======================
+CONTROL
+======================= */
+function playPause(){
+  if(audio.paused) audio.play();
+  else audio.pause();
+}
+
+function next(){
+  current=(current+1)%songs.length;
+  playSong(current);
+}
+
+function prev(){
+  current=(current-1+songs.length)%songs.length;
+  playSong(current);
+}
+
+/* =======================
+FAVORITE
+======================= */
+function fav(i){
+  songs[i].fav=!songs[i].fav;
+  save();
+  render();
+}
+
+render();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,200 @@
+body{
+margin:0;
+font-family:'Quicksand',sans-serif;
+background:linear-gradient(180deg,#041428,#06294a,#071a2e);
+color:white;
+overflow-x:hidden;
+}
+
+/* background glow */
+.bg{
+position:fixed;
+width:100%;
+height:100%;
+background:radial-gradient(circle at top,#2d7fff33,#00000000);
+z-index:-1;
+}
+
+/* HEADER */
+.header{
+padding:30px;
+display:flex;
+justify-content:space-between;
+flex-wrap:wrap;
+}
+
+.title-box h1{
+font-size:40px;
+margin:0;
+}
+
+/* BUTTONS */
+.btn-row button{
+margin-top:15px;
+padding:10px 15px;
+border:none;
+border-radius:20px;
+cursor:pointer;
+}
+
+.primary{
+background:white;
+color:#06294a;
+}
+
+.secondary{
+background:rgba(255,255,255,0.1);
+color:white;
+}
+
+/* FILTER */
+.filter{
+margin-top:10px;
+display:flex;
+gap:10px;
+}
+
+.filter button{
+background:rgba(255,255,255,0.08);
+border:none;
+color:white;
+padding:6px 12px;
+border-radius:15px;
+cursor:pointer;
+}
+
+.filter .active{
+background:white;
+color:#06294a;
+}
+
+/* STATS */
+.stats{
+display:flex;
+gap:15px;
+}
+
+.card{
+background:rgba(255,255,255,0.08);
+backdrop-filter:blur(15px);
+padding:15px;
+border-radius:15px;
+min-width:140px;
+text-align:center;
+transition:0.3s;
+}
+
+.card:hover{
+transform:translateY(-5px);
+box-shadow:0 0 20px rgba(255,255,255,0.2);
+}
+
+/* TABLE */
+.table{
+padding:20px;
+}
+
+.row{
+display:grid;
+grid-template-columns:40px 2fr 1fr 1fr 1fr 80px;
+gap:10px;
+padding:12px;
+align-items:center;
+border-radius:12px;
+transition:0.3s;
+background:rgba(255,255,255,0.05);
+margin-bottom:8px;
+backdrop-filter:blur(10px);
+}
+
+.row:hover{
+background:rgba(255,255,255,0.12);
+transform:scale(1.01);
+box-shadow:0 0 15px rgba(255,255,255,0.1);
+}
+
+.head{
+background:rgba(255,255,255,0.1);
+font-weight:bold;
+}
+
+.song-info{
+display:flex;
+gap:10px;
+align-items:center;
+}
+
+.cover{
+width:40px;
+height:40px;
+border-radius:10px;
+background:linear-gradient(45deg,#1b5cff,#00c2ff);
+}
+
+.icons i{
+margin:0 5px;
+cursor:pointer;
+}
+.back-btn{
+position:fixed;
+top:20px;
+left:20px;
+
+display:flex;
+align-items:center;
+gap:8px;
+
+padding:10px 15px;
+border-radius:50px;
+
+background:rgba(255,255,255,0.08);
+backdrop-filter:blur(12px);
+
+border:1px solid rgba(255,255,255,0.2);
+color:white;
+
+cursor:pointer;
+transition:0.4s;
+
+overflow:hidden;
+}
+
+/* ICON */
+.back-btn i{
+font-size:16px;
+}
+
+/* HOVER EFFECT (GLASS + OCEAN GLOW) */
+.back-btn:hover{
+transform:translateX(-5px);
+box-shadow:0 0 15px rgba(0,180,255,0.6),
+           0 0 30px rgba(255,255,255,0.2);
+}
+
+/* ANIMASI GELOMBANG HALUS */
+.back-btn::before{
+content:"";
+position:absolute;
+width:200%;
+height:200%;
+background:radial-gradient(circle, rgba(0,180,255,0.3), transparent 60%);
+top:-50%;
+left:-50%;
+opacity:0;
+transition:0.4s;
+}
+
+.back-btn:hover::before{
+opacity:1;
+animation:wave 1.2s infinite linear;
+}
+
+@keyframes wave{
+0%{transform:rotate(0deg);}
+100%{transform:rotate(360deg);}
+}
+
+/* TEXT */
+.back-btn span{
+font-size:14px;
+}

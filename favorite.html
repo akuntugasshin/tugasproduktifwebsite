@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Favorit Ocean Music</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<div>
+    <button class="back-btn" onclick="history.back()">
+  <i class="fa-solid fa-arrow-left"></i>
+  <span>Kembali</span>
+</button>
+</div>
+
+<style>
+body{
+margin:0;
+font-family:'Quicksand';
+background:linear-gradient(180deg,#041428,#06294a,#020b16);
+color:white;
+}
+
+/* HEADER */
+header{
+text-align:center;
+padding:20px;
+}
+
+h1{
+margin:0;
+}
+
+/* CONTAINER */
+.container{
+max-width:900px;
+margin:auto;
+padding:20px;
+}
+
+/* ROW */
+.row{
+display:flex;
+align-items:center;
+justify-content:space-between;
+
+padding:12px 15px;
+margin:10px 0;
+
+background:rgba(255,255,255,0.06);
+backdrop-filter:blur(12px);
+
+border-radius:15px;
+
+transition:0.3s;
+cursor:pointer;
+}
+
+.row:hover{
+transform:scale(1.01);
+box-shadow:0 0 18px rgba(255,255,255,0.15);
+}
+
+/* INDEX */
+.num{
+width:30px;
+font-weight:bold;
+}
+
+/* COVER */
+.cover{
+width:50px;
+height:50px;
+border-radius:12px;
+background:linear-gradient(45deg,#1b5cff,#00c2ff);
+margin-right:10px;
+}
+
+/* LEFT */
+.left{
+display:flex;
+align-items:center;
+gap:10px;
+flex:1;
+}
+
+/* TEXT */
+.title{
+font-weight:600;
+}
+
+.sub{
+font-size:12px;
+opacity:0.7;
+}
+
+/* RIGHT */
+.right{
+display:flex;
+align-items:center;
+gap:10px;
+}
+
+button{
+background:none;
+border:none;
+color:white;
+cursor:pointer;
+font-size:16px;
+transition:0.3s;
+}
+
+button:hover{
+color:#7fd3ff;
+}
+
+/* EMPTY */
+.empty{
+text-align:center;
+margin-top:80px;
+opacity:0.7;
+}
+.back-btn{
+position:fixed;
+top:20px;
+left:20px;
+
+display:flex;
+align-items:center;
+gap:8px;
+
+padding:10px 15px;
+border-radius:50px;
+
+background:rgba(255,255,255,0.08);
+backdrop-filter:blur(12px);
+
+border:1px solid rgba(255,255,255,0.2);
+color:white;
+
+cursor:pointer;
+transition:0.4s;
+
+overflow:hidden;
+}
+
+/* ICON */
+.back-btn i{
+font-size:16px;
+}
+
+/* HOVER EFFECT (GLASS + OCEAN GLOW) */
+.back-btn:hover{
+transform:translateX(-5px);
+box-shadow:0 0 15px rgba(0,180,255,0.6),
+           0 0 30px rgba(255,255,255,0.2);
+}
+
+/* ANIMASI GELOMBANG HALUS */
+.back-btn::before{
+content:"";
+position:absolute;
+width:200%;
+height:200%;
+background:radial-gradient(circle, rgba(0,180,255,0.3), transparent 60%);
+top:-50%;
+left:-50%;
+opacity:0;
+transition:0.4s;
+}
+
+.back-btn:hover::before{
+opacity:1;
+animation:wave 1.2s infinite linear;
+}
+
+@keyframes wave{
+0%{transform:rotate(0deg);}
+100%{transform:rotate(360deg);}
+}
+
+/* TEXT */
+.back-btn span{
+font-size:14px;
+}
+</style>
+
+</head>
+
+<body>
+
+<header>
+<h1>⭐ Favorit</h1>
+<p>Lagu yang kamu tandai dengan hati</p>
+</header>
+
+<div class="container" id="list"></div>
+
+<script>
+
+/* =========================
+AMBIL DATA DARI STORAGE
+========================= */
+let songs = JSON.parse(localStorage.getItem("ocean_songs")) || [];
+
+const list = document.getElementById("list");
+
+/* =========================
+RENDER FAVORIT
+========================= */
+function render(){
+
+  songs = JSON.parse(localStorage.getItem("ocean_songs")) || [];
+
+  // 🔥 FILTER YANG FAVORIT SAJA
+  let fav = songs.filter(s => s.favorite === true);
+
+  list.innerHTML = "";
+
+  // 🚨 JIKA KOSONG
+  if(fav.length === 0){
+    list.innerHTML = `
+      <div class="empty">
+        🌊 Belum ada lagu di lubuk hatimu<br><br>
+        <small>Tandai lagu dengan ikon hati untuk memulainya</small>
+      </div>
+    `;
+    return;
+  }
+
+  // 🔥 RENDER LIST PADAT
+  fav.forEach((s,i)=>{
+
+    list.innerHTML += `
+      <div class="row">
+
+        <div class="num">${i+1}</div>
+
+        <div class="left">
+          <div class="cover"></div>
+
+          <div>
+            <div class="title">${s.name}</div>
+            <div class="sub">${s.artist || "Unknown"} • ${s.album || "-"}</div>
+          </div>
+        </div>
+
+        <div class="right">
+          <small>${s.duration || "3:30"}</small>
+
+          <button onclick="toggleFav('${s.name}')">
+            <i class="fa-solid fa-heart" style="color:#7fd3ff"></i>
+          </button>
+
+          <button>
+            <i class="fa-solid fa-ellipsis"></i>
+          </button>
+        </div>
+
+      </div>
+    `;
+  });
+
+}
+
+/* =========================
+HAPUS DARI FAVORIT
+========================= */
+function toggleFav(name){
+
+  let songs = JSON.parse(localStorage.getItem("ocean_songs")) || [];
+
+  songs.forEach(s=>{
+    if(s.name === name){
+      s.favorite = false;
+    }
+  });
+
+  localStorage.setItem("ocean_songs", JSON.stringify(songs));
+
+  render();
+}
+
+/* =========================
+AUTO SYNC REALTIME
+========================= */
+window.addEventListener("storage", render);
+
+render();
+
+</script>
+
+</body>
+</html>
